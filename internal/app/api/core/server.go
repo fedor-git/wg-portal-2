@@ -155,7 +155,11 @@ func (s *Server) setupFrontendRoutes() {
 		respond.Redirect(w, r, http.StatusMovedPermanently, "/app/favicon.ico")
 	})
 
-	s.server.HandleFiles("/app", http.FS(fsMust(fs.Sub(frontendStatics, "frontend-dist"))))
+	frontend, err := newFrontendHandler("/app", fsMust(fs.Sub(frontendStatics, "frontend-dist")))
+	if err != nil {
+		panic(err) // embedded files are fixed at build time: a failure here is a broken build
+	}
+	s.server.Handle("/app/", frontend)
 }
 
 func (s *Server) landingPage(w http.ResponseWriter, _ *http.Request) {
